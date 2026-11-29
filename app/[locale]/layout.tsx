@@ -18,6 +18,15 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: { default: t.siteTitle, template: "%s · BESconnect" }, description: t.siteDesc,
     metadataBase: new URL(SITE),
+    icons: {
+      icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    },
+    openGraph: {
+      type: "website", siteName: "BESconnect", locale: locale === "ru" ? "ru_RU" : "en_US", alternateLocale: locale === "ru" ? ["en_US"] : ["ru_RU"],
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "BESconnect — Worldwide Business Connector" }],
+    },
+    twitter: { card: "summary_large_image", images: ["/og.png"] },
   };
 }
 
@@ -28,7 +37,7 @@ export default async function RootLayout({ children, params }: P) {
     <html lang={t.htmlLang} className={`${ui.variable} ${serif.variable}`}>
       <body>
         <header className="hdr"><div className="page hdr-in">
-          <Link href={`/${locale}`} className="logo" aria-label={t.logoLabel}><b>BES</b>connect</Link>
+          <Link href={`/${locale}`} className="logo" aria-label={t.logoLabel}><img className="logo-mark" src="/brand/logo-mark.svg" alt="" width="30" height="30" /><img className="logo-word" src="/brand/logo-wordmark.svg" alt="" width="154" height="13" /></Link>
           <Nav locale={locale} labels={t.nav} />
         </div></header>
         <main className="page">{children}</main>

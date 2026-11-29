@@ -25,7 +25,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 /* header: Apple-style translucent bar */
 .hdr{position:sticky;top:0;z-index:20;background:rgba(252,251,248,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 .hdr-in{display:flex;align-items:center;justify-content:space-between;height:52px}
-.logo{font-family:var(--font-serif),Georgia,serif;font-size:21px;letter-spacing:-.015em;font-weight:400;color:var(--ink)}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-serif),Georgia,serif;font-size:21px;letter-spacing:-.015em;font-weight:400;color:var(--ink)}
+.logo-mark{display:block;width:30px;height:30px;flex:none}
+.logo-word{display:block;height:13px;width:auto;flex:none}
 .logo b{font-weight:700}
 .logo:hover{color:var(--ink)}
 .nav{display:flex;gap:4px;height:100%}
@@ -182,7 +184,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:900px){
   .hdr-in{gap:8px}
   .hdr-right{gap:6px}
-  .logo{font-size:20px}
+  .logo{gap:9px}.logo-word{height:11px}
   .lang a{padding:9px 10px}
   .burger{display:flex}
   .nav{position:absolute;left:0;right:0;top:100%;display:none;flex-direction:column;height:auto;gap:0;overflow:visible;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 16px 28px rgba(28,27,25,.08)}
