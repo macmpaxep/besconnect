@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getCompanies, catName, cName, cDesc, cExtract, cCountry, cHq, getCategories } from "../../../../lib/data";
+import { getCompanies, catName, cName, cDesc, cExtract, cCountry, cHq, newsForCompany, newsView } from "../../../../lib/data";
+import { NewsRow } from "../../../../components/NewsList";
 import { fmtYear, fmtMoney, fmtNum } from "../../../../lib/format";
 import { getDict, isLocale, locales } from "../../../../lib/i18n";
 import { alt } from "../../../../lib/seo";
@@ -31,6 +32,7 @@ export default async function Page({ params }: P) {
     [d.site, c.website ? <a href={c.website} target="_blank" rel="noopener noreferrer">{site}</a> : null],
   ] as [string, React.ReactNode][]).filter(([, v]) => v);
   const sphere = catName(c.category, locale), desc = cDesc(c, locale);
+  const news = newsForCompany(c.slug, 4).map(n => ({ id: n.id, source: n.source, date: n.date, image: n.image, ...newsView(n, locale) }));
   return (<>
     <nav className="crumb" aria-label={d.crumbNav}><Link href={`/${locale}/companies`}>{d.companies}</Link> / {sphere}</nav>
     <div className="head">
@@ -46,6 +48,7 @@ export default async function Page({ params }: P) {
         <section className="sect"><h2 className="h2">{d.portfolio}</h2>
           {hasPortfolio ? (<><Group title={d.projects} items={projects} />{projects.length > 0 && <p className="meta" style={{ marginTop: 14 }}>{d.selfReported}</p>}<Group title={d.products} items={c.products} /><Group title={d.brands} items={c.brands} /><Group title={d.subs} items={c.subsidiaries} /></>) : <p className="meta">{d.noPortfolio}</p>}
         </section>
+        {news.length > 0 && <section className="sect"><h2 className="h2">{d.latestNews}</h2>{news.map(x => <NewsRow key={x.id} x={x} locale={locale} />)}</section>}
         {c.founderLinks.length > 0 && <section className="sect"><h2 className="h2">{d.founders}</h2>
           <table className="rel"><tbody>{c.founderLinks.map(f => <tr key={f.name}><td>{f.slug ? <Link href={`/${locale}/people/${f.slug}`}>{f.name}</Link> : f.name}</td><td>{f.slug ? d.profile : ""}</td></tr>)}</tbody></table>
         </section>}

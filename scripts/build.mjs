@@ -1,6 +1,6 @@
 import fs from "fs";
 const R = f => JSON.parse(fs.readFileSync("../data/" + f));
-const companies = R("companies.raw.json"), people = R("people.raw.json"), news = R("news.raw.json");
+const companies = R("companies.raw.json"), people = R("people.raw.json"), news = R("news.json");
 export const CATS = [
   ["tech", "Технологии и ПО", /software|internet|computer|semiconductor|electronic|information technology|\btech|cloud|video game|e-commerce platform|social (media|network)|artificial intelligence|cybersecurity|search engine|app\b|smartphone|streaming|online/i],
   ["finance", "Финансы и банки", /bank|financ|insurance|invest|asset management|payment|credit|fintech|brokerage|venture capital|private equity|hedge fund|cryptocurrenc/i],
@@ -49,7 +49,6 @@ for (const k of catList) { k.companies = C.filter(c => c.category === k.id).leng
 C.sort((a, b) => a.name.localeCompare(b.name)); P.sort((a, b) => a.name.localeCompare(b.name));
 fs.writeFileSync("../data/companies.json", JSON.stringify(C));
 fs.writeFileSync("../data/people.json", JSON.stringify(P));
-fs.writeFileSync("../data/news.json", JSON.stringify(news));
 fs.writeFileSync("../data/categories.json", JSON.stringify(catList, null, 1));
 console.log("companies", C.length, "people", P.length, "news", news.length);
 console.table(catList);

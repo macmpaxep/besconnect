@@ -6,11 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "data:ids": "node scripts/ids.mjs",
-    "data:details": "node scripts/details.mjs",
-    "data:news": "node scripts/news.mjs",
-    "data:build": "node scripts/build.mjs",
-    "data": "npm run data:ids && npm run data:details && npm run data:news && npm run data:build"
+    "data:ids": "cd scripts && node ids.mjs",
+    "data:details": "cd scripts && node details.mjs",
+    "data:news": "cd scripts && node update-news.mjs",
+    "data:build": "cd scripts && node build.mjs",
+    "data": "npm run data:ids && npm run data:details && npm run data:build && npm run data:translate && npm run data:news",
+    "data:translate": "cd scripts && node translate.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

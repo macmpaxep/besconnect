@@ -18,17 +18,19 @@ export type Person = {
 };
 export type News = { id: string; title: string; summary: string; link: string; source: string; date: string; image: string | null };
 export type Category = { id: string; name: string; nameEn: string; companies: number; people: number };
-type Tr = { companies: Record<string, { extract?: string; description?: string }>; people: Record<string, { bio?: string; description?: string }>; news: Record<string, { title?: string; brief?: string; briefEn?: string }> };
+type Tr = { companies: Record<string, { extract?: string; description?: string }>; people: Record<string, { bio?: string; description?: string }> };
+type NewsTr = Record<string, { title?: string; brief?: string; briefEn?: string }>;
 
 const read = <T,>(f: string, fallback?: T): T => {
   try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", f), "utf8")); } catch (e) { if (fallback !== undefined) return fallback; throw e; }
 };
-const cache: { c?: Company[]; p?: Person[]; n?: News[]; k?: Category[]; t?: Tr } = {};
+const cache: { c?: Company[]; p?: Person[]; n?: News[]; k?: Category[]; t?: Tr; nt?: NewsTr; ci?: Map<string, News[]> } = {};
 export const getCompanies = () => (cache.c ||= read<Company[]>("companies.json"));
 export const getPeople = () => (cache.p ||= read<Person[]>("people.json"));
 export const getNews = () => (cache.n ||= read<News[]>("news.json"));
 export const getCategories = () => (cache.k ||= read<Category[]>("categories.json"));
-export const getRu = () => (cache.t ||= read<Tr>("translations/ru.json", { companies: {}, people: {}, news: {} }));
+export const getRu = () => (cache.t ||= read<Tr>("translations/ru.json", { companies: {}, people: {} }));
+export const getNewsTr = () => (cache.nt ||= read<NewsTr>("translations/news-ru.json", {}));
 export const catName = (id: string, l: Locale) => { const k = getCategories().find(c => c.id === id); return k ? (l === "ru" ? k.name : k.nameEn) : l === "ru" ? "Прочее" : "Other"; };
 export const BIO_PARAS = 30;
 
@@ -50,7 +52,7 @@ export const pList = (p: Person, key: "citizenship" | "education" | "occupations
 export const pBirthplace = (p: Person, l: Locale) => (ru(l) ? p.birthplaceRu || p.birthplace : p.birthplace);
 const METAISH = /\b(headline|snippet)\b|заголов|анонс|сниппет|предоставленн|не раскрыва|не уточня|не сообща|в тексте не|not (disclosed|specified|provided)|provided text|given text|no (further )?details/i;
 export const newsView = (n: News, l: Locale) => {
-  const t = getRu().news[n.id];
+  const t = getNewsTr()[n.id];
   if (ru(l)) {
     const brief = t?.brief && !METAISH.test(t.brief) ? t.brief : "";
     return { title: t?.title || n.title, text: brief || (t?.title ? "" : n.summary), translated: !!t?.title };
@@ -61,4 +63,18 @@ export const newsView = (n: News, l: Locale) => {
 export const relatedCompanies = (n: News, limit = 4) => {
   const hay = n.title + " " + n.summary;
   return getCompanies().filter(c => c.name.length >= 4 && new RegExp("\\b" + c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(hay)).slice(0, limit);
+};
+
+/** Recent news that mention a company by name (built once per process; used on company pages). */
+export const newsForCompany = (slug: string, limit = 5): News[] => {
+  if (!cache.ci) {
+    const idx = new Map<string, News[]>();
+    const comps = getCompanies().filter(c => c.name.length >= 4).map(c => ({ c, re: new RegExp("\\b" + c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b") }));
+    for (const n of getNews()) {
+      const hay = n.title + " " + n.summary;
+      for (const { c, re } of comps) if (re.test(hay)) (idx.get(c.slug) ?? idx.set(c.slug, []).get(c.slug)!).push(n);
+    }
+    cache.ci = idx;
+  }
+  return (cache.ci.get(slug) ?? []).slice(0, limit);
 };
