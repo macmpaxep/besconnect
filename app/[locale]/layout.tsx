@@ -37,7 +37,7 @@ export default async function RootLayout({ children, params }: P) {
     <html lang={t.htmlLang} className={`${ui.variable} ${serif.variable}`}>
       <body>
         <header className="hdr"><div className="page hdr-in">
-          <Link href={`/${locale}`} className="logo" aria-label={t.logoLabel}><img className="logo-mark" src="/brand/logo-mark.svg" alt="" width="38" height="38" /><img className="logo-lock" src="/brand/logo-lockup.svg" alt="" width="196" height="38" /><img className="logo-word" src="/brand/logo-wordmark.svg" alt="" width="121" height="12" /></Link>
+          <Link href={`/${locale}`} className="logo" aria-label={t.logoLabel}><img className="logo-img" src="/brand/logo.svg" alt="" width="266" height="40" /></Link>
           <Nav locale={locale} labels={t.nav} />
         </div></header>
         <main className="page">{children}</main>
