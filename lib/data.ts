@@ -20,16 +20,20 @@ export type News = { id: string; title: string; summary: string; link: string; s
 export type Category = { id: string; name: string; nameEn: string; companies: number; people: number };
 type Tr = { companies: Record<string, { extract?: string; description?: string }>; people: Record<string, { bio?: string; description?: string }> };
 type NewsTr = Record<string, { title?: string; brief?: string; briefEn?: string }>;
+type Rw = Record<string, { ru: string; en: string }>;
 
 const read = <T,>(f: string, fallback?: T): T => {
   try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", f), "utf8")); } catch (e) { if (fallback !== undefined) return fallback; throw e; }
 };
-const cache: { c?: Company[]; p?: Person[]; n?: News[]; k?: Category[]; t?: Tr; nt?: NewsTr; ci?: Map<string, News[]> } = {};
+const cache: { c?: Company[]; p?: Person[]; n?: News[]; k?: Category[]; t?: Tr; nt?: NewsTr; ci?: Map<string, News[]>; rp?: Rw; rc?: Rw } = {};
 export const getCompanies = () => (cache.c ||= read<Company[]>("companies.json"));
 export const getPeople = () => (cache.p ||= read<Person[]>("people.json"));
 export const getNews = () => (cache.n ||= read<News[]>("news.json"));
 export const getCategories = () => (cache.k ||= read<Category[]>("categories.json"));
 export const getRu = () => (cache.t ||= read<Tr>("translations/ru.json", { companies: {}, people: {} }));
+const rwPeople = () => (cache.rp ||= read<Rw>("rewrites/people.json", {}));
+const rwCompanies = () => (cache.rc ||= read<Rw>("rewrites/companies.json", {}));
+const splitParas = (t: string) => t.split(/\n+/).map(s => s.trim()).filter(Boolean);
 export const getNewsTr = () => (cache.nt ||= read<NewsTr>("translations/news-ru.json", {}));
 export const catName = (id: string, l: Locale) => { const k = getCategories().find(c => c.id === id); return k ? (l === "ru" ? k.name : k.nameEn) : l === "ru" ? "Прочее" : "Other"; };
 export const BIO_PARAS = 30;
@@ -41,7 +45,10 @@ export const pName = (p: Person, l: Locale) => (ru(l) ? p.nameRu || p.name : p.n
 export const cDesc = (c: Company, l: Locale) => (ru(l) ? c.descriptionRu || getRu().companies[c.slug]?.description || c.description : c.description);
 export const pDesc = (p: Person, l: Locale) => (ru(l) ? p.descriptionRu || getRu().people[p.slug]?.description || p.description : p.description);
 export const cExtract = (c: Company, l: Locale) => (ru(l) ? c.extractRu || getRu().companies[c.slug]?.extract || c.extract : c.extract);
+/** Paragraphs for the "About" section: original rewrite when available, otherwise the legacy extract. */
+export const cAbout = (c: Company, l: Locale) => { const r = rwCompanies()[c.slug]; return r ? splitParas(r[l]) : [cExtract(c, l)]; };
 export const pBio = (p: Person, l: Locale) => {
+  const rw = rwPeople()[p.slug]; if (rw) return splitParas(rw[l]);
   const t = ru(l) ? p.bioRu || getRu().people[p.slug]?.bio : undefined;
   return (t || p.bio).split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, BIO_PARAS);
 };

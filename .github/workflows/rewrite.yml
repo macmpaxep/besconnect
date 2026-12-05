@@ -1,0 +1,42 @@
+name: Rewrite profiles
+
+# Runs when .github/rewrite-trigger changes on the content-rewrite branch.
+# The file holds the LIMIT (number of profiles; 0 = all remaining).
+on:
+  push:
+    branches: [content-rewrite]
+    paths: [".github/rewrite-trigger"]
+  workflow_dispatch:
+
+concurrency:
+  group: rewrite
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rewrite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Rewrite
+        working-directory: scripts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: LIMIT=$(cat ../.github/rewrite-trigger | tr -dc '0-9') node rewrite.mjs
+      - name: Commit results
+        if: always()
+        run: |
+          git add data/rewrites
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "besconnect-bot"
+          git config user.email "besconnect-bot@users.noreply.github.com"
+          git commit -m "Profile rewrites $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git pull --rebase origin content-rewrite
+          git push origin HEAD:content-rewrite

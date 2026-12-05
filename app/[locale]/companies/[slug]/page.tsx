@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getCompanies, catName, cName, cDesc, cExtract, cCountry, cHq, newsForCompany, newsView } from "../../../../lib/data";
+import { getCompanies, catName, cName, cDesc, cAbout, cCountry, cHq, newsForCompany, newsView } from "../../../../lib/data";
 import { NewsRow } from "../../../../components/NewsList";
 import { fmtYear, fmtMoney, fmtNum } from "../../../../lib/format";
 import { getDict, isLocale, locales } from "../../../../lib/i18n";
@@ -44,7 +44,7 @@ export default async function Page({ params }: P) {
     </div>
     <div className="detail">
       <div>
-        <section className="sect"><h2 className="h2">{d.about}</h2><div className="read"><p>{cExtract(c, locale)}</p></div></section>
+        <section className="sect"><h2 className="h2">{d.about}</h2><div className="read">{cAbout(c, locale).map((x, i) => <p key={i}>{x}</p>)}</div></section>
         <section className="sect"><h2 className="h2">{d.portfolio}</h2>
           {hasPortfolio ? (<><Group title={d.projects} items={projects} />{projects.length > 0 && <p className="meta" style={{ marginTop: 14 }}>{d.selfReported}</p>}<Group title={d.products} items={c.products} /><Group title={d.brands} items={c.brands} /><Group title={d.subs} items={c.subsidiaries} /></>) : <p className="meta">{d.noPortfolio}</p>}
         </section>
