@@ -39,7 +39,8 @@ Content:
 - First paragraph: a direct answer to what people search about this subject (for a company: what it is, which country it is from, who founded it or owns it / parent company, main business; for a person: who they are, nationality, what made them known, which companies they founded or ran). Two or three sentences.
 - Then 3-4 more paragraphs: history and key turning points, business today, notable facts. 220-380 words per language in total.
 - Use ONLY facts present in the input. Never invent numbers, dates, quotes, net worth or events. If the input does not cover something, leave it out. Do not mention Wikipedia, sources or what is missing.
-- Russian: person names in standard Russian transliteration, company and brand names in Latin script. Dates in Russian style.
+- Russian: every person name in standard Russian transliteration, even if the input gives it only in Latin (Morten Wierod -> Мортен Вирод); company and brand names in Latin script. Dates in Russian style.
+- Do not explain or guess what names, brands or subsidiaries mean or do beyond what the input says. If the input is thin, write a shorter text rather than padding it.
 - Plain paragraphs only: no headings, no lists, no markdown, no bold. Paragraphs separated by a blank line.
 
 ${RULES_RU}
